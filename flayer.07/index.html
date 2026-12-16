@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Flayer - Цифровой Маркетплейс</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        /* --- ЦВЕТА И ПЕРЕМЕННЫЕ --- */
+        :root {
+            --bg-color: #060B19;
+            --glass-bg: rgba(18, 28, 54, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --accent-yellow: #FFD700;
+            --text-main: #FFFFFF;
+            --text-muted: #8B96B0;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            /* Улучшенная пружинная анимация Apple */
+            --spring-easing: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* --- БАЗОВЫЕ СТИЛИ --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(255, 215, 0, 0.08), transparent 30%),
+                radial-gradient(circle at 85% 80%, rgba(18, 28, 54, 0.9), transparent 30%);
+            background-attachment: fixed;
+            padding-bottom: 100px; 
+            padding-top: 80px; /* Отступ, чтобы контент не залезал под фиксированную шапку */
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        /* --- ЭФФЕКТ ЖИДКОГО СТЕКЛА И ПРУЖИНЫ --- */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .spring {
+            transition: transform 0.3s var(--spring-easing);
+        }
+        .spring:active {
+            transform: scale(0.88);
+        }
+
+        /* --- ФИКСИРОВАННАЯ ШАПКА (HEADER) --- */
+        .header-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            /* Матовый фон шапки */
+            background: rgba(6, 11, 25, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 12px 0;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 480px;
+            padding: 0 16px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-yellow);
+            letter-spacing: -0.5px;
+        }
+
+        .search-bar {
+            flex: 1;
+            margin: 0 12px;
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 10px 14px;
+            color: var(--text-muted);
+            transition: border-color 0.3s ease;
+        }
+
+        .search-bar:focus-within {
+            border-color: rgba(255, 215, 0, 0.5);
+        }
+
+        .search-bar input {
+            background: transparent;
+            border: none;
+            color: white;
+            outline: none;
+            margin-left: 8px;
+            width: 100%;
+            font-size: 14px;
+        }
+
+        .header-icons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: white;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .badge {
+            position: absolute;
+            top: 0px;
+            right: 0px;
+            background: #FF3B30;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid var(--bg-color);
+        }
+
+        /* --- БАННЕР --- */
+        .banner {
+            margin-top: 10px;
+            border-radius: 20px;
+            padding: 16px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent-yellow);
+            letter-spacing: 0.5px;
+        }
+
+        /* --- КАРУСЕЛЬ ИКОНОК --- */
+        .icon-carousel {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            padding: 15px 0;
+            margin-bottom: 5px;
+            scrollbar-width: none; 
+        }
+        .icon-carousel::-webkit-scrollbar { display: none; }
+
+        .icon-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            min-width: 64px;
+            flex-shrink: 0;
+        }
+
+        .app-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .icon-apple { background: #FFFFFF; color: #000000; }
+        .icon-telegram { background: #2AABEE; color: #FFFFFF; }
+        .icon-roblox { background: #000000; color: #FFFFFF; }
+        .icon-chatgpt { background: #10A37F; color: #FFFFFF; }
+        .icon-gta { background: linear-gradient(135deg, #FF007F, #7A00FF); color: #FFFFFF; font-size: 20px; font-weight: 900; font-family: 'Impact', sans-serif; }
+        .icon-genshin { background: #F0F4F8; color: #4A5568; }
+        .icon-br { background: #E63946; color: #FFFFFF; }
+        .icon-clash { background: #002D72; color: #FFD700; }
+        .icon-spotify { background: #1DB954; color: #000; }
+        .icon-steam { background: #171A21; color: #FFFFFF; }
+
+        .icon-label {
+            font-size: 11px;
+            color: var(--text-main);
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 70px;
+            font-weight: 500;
+        }
+
+        /* --- ТАБЫ (КАТЕГОРИИ) --- */
+        .tabs-container {
+            margin-top: 10px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            margin-bottom: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 15px;
+        }
+        .tabs-container::-webkit-scrollbar { display: none; }
+
+        .tabs {
+            display: flex;
+            gap: 20px;
+            padding-bottom: 8px;
+        }
+
+        .tab {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            position: relative;
+            padding-bottom: 4px;
+            transition: color 0.3s ease;
+        }
+
+        .tab.active {
+            color: white;
+            font-weight: 600;
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--accent-yellow);
+            border-radius: 2px;
+        }
+
+        /* --- СЕКЦИИ И КАРТОЧКИ ТОВАРОВ --- */
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            margin-top: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-title span {
+            font-size: 13px;
+            color: var(--accent-yellow);
+            cursor: pointer;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+
+        .section-title span:active {
+            opacity: 0.7;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .product-card {
+            border-radius: 20px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        .product-image {
+            width: 100%;
+            aspect-ratio: 1;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 14px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .product-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            line-height: 1.2;
+        }
+
+        .product-badges {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .badge-mini {
+            background: rgba(255, 215, 0, 0.1);
+            color: var(--accent-yellow);
+            font-size: 10px;
+            padding: 3px 6px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            font-weight: 500;
+        }
+
+        .product-price {
+            color: var(--accent-yellow);
+            font-size: 16px;
+            font-weight: 700;
+            margin-top: auto;
+        }
+
+        .product-old-price {
+            color: var(--text-muted);
+            font-size: 12px;
+            text-decoration: line-through;
+            margin-left: 6px;
+            font-weight: 400;
+        }
+
+        /* --- НИЖНЕЕ МЕНЮ (APPLE STYLE) --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 32px);
+            max-width: 440px;
+            border-radius: 40px; /* Более круглый как у Apple */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 24px;
+            z-index: 1000;
+            /* Усиленный эффект стекла */
+            background: rgba(18, 28, 54, 0.75);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .nav-item i { font-size: 24px; }
+        
+        .nav-item.active {
+            color: var(--accent-yellow);
+        }
+
+        .nav-fab {
+            width: 54px;
+            height: 54px;
+            background: var(--accent-yellow);
+            color: var(--bg-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+            transform: translateY(-16px); /* Выпирает над меню */
+            border: 4px solid var(--bg-color); /* Рамка чтобы выделялся */
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- ФИКСИРОВАННАЯ ШАПКА -->
+    <div class="header-wrapper">
+        <header>
+            <div class="logo spring">Flayer</div>
+            <div class="search-bar spring">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Поиск...">
+            </div>
+            <div class="header-icons">
+                <button class="icon-btn spring">
+                    <i class="ph ph-bell"></i>
+                    <div class="badge"></div>
+                </button>
+                <button class="icon-btn spring">
+                    <i class="ph ph-shopping-bag"></i>
+                </button>
+            </div>
+        </header>
+    </div>
+
+    <div class="app-container">
+        
+        <!-- Баннер -->
+        <div class="banner glass spring">
+            До 1 января Кэшбэк 0%
+        </div>
+
+        <!-- Карусель иконок -->
+        <div class="icon-carousel">
+            <div class="icon-item spring"><div class="app-icon icon-apple"><i class="ph ph-apple-logo"></i></div><span class="icon-label">Apple</span></div>
+            <div class="icon-item spring"><div class="app-icon icon-telegram"><i class="ph ph-telegram-logo"></i></div><span class="icon-label">Telegram</span></div>
+            <div class="icon-item spring"><div class="app-icon icon-roblox"><i class="ph ph-cube"></i></div><span class="icon-label">Roblox</span></div>
+            <div class="icon-item spring"><div class="app-icon icon-chatgpt"><i class="ph ph-brain"></i></div><span class="icon-label">ЧатГПТ</span></div>
+            <div class="icon-item spring"><div class="app-icon icon-gta">GTA</div><span class="icon-label">GTA 6</span></div>
+            <div class="icon-item spring"><div class="app-icon icon-genshin"><i class="ph ph-sparkle"></i></div><span class="icon-label">Genshin</span></div>
+            <div class="icon-item spring"><div class="app-icon icon-spotify"><i class="ph ph-spotify-logo"></i></div><span class="icon-label">Spotify</span></div>
+            <div class="icon-item spring"><div class="app-icon icon-steam"><i class="ph ph-steam-logo"></i></div><span class="icon-label">Steam</span></div>
+        </div>
+
+        <!-- Табы -->
+        <div class="tabs-container">
+            <div class="tabs">
+                <button class="tab active">Все</button>
+                <button class="tab">Игры</button>
+                <button class="tab">Приложения</button>
+                <button class="tab">Подписки</button>
+                <button class="tab">Донаты</button>
+            </div>
+        </div>
+
+        <!-- Секция: Игры -->
+        <div class="section-title">
+            Игры <span class="spring">Посмотреть все</span>
+        </div>
+        <div class="product-grid">
+            <div class="product-card glass spring">
+                <div class="product-image" style="color: #4A5568; background: #F0F4F8;"><i class="ph ph-sparkle"></i></div>
+                <div class="product-title">Genshin Impact</div>
+                <div class="product-badges"><span class="badge-mini"><i class="ph ph-lightning"></i> Автовыдача</span></div>
+                <div class="product-price">1 490 ₽</div>
+            </div>
+            
+            <div class="product-card glass spring">
+                <div class="product-image" style="color: #FFD700; background: #002D72;"><i class="ph ph-sword"></i></div>
+                <div class="product-title">Clash of Clans</div>
+                <div class="product-badges"><span class="badge-mini"><i class="ph ph-shield-check"></i> Безопасно</span></div>
+                <div class="product-price">899 ₽ <span class="product-old-price">1200 ₽</span></div>
+            </div>
+
+            <div class="product-card glass spring">
+                <div class="product-image" style="color: white; background: #E63946;"><i class="ph ph-bear"></i></div>
+                <div class="product-title">Standoff 2 (Голда)</div>
+                <div class="product-badges"><span class="badge-mini"><i class="ph ph-lightning"></i> Автовыдача</span></div>
+                <div class="product-price">250 ₽</div>
+            </div>
+
+            <div class="product-card glass spring">
+                <div class="product-image" style="color: white; background: #171A21;"><i class="ph ph-steam-logo"></i></div>
+                <div class="product-title">Steam Пополнение</div>
+                <div class="product-badges"><span class="badge-mini"><i class="ph ph-lightning"></i> Автовыдача</span></div>
+                <div class="product-price">500 ₽</div>
+            </div>
+            
+            <div class="product-card glass spring">
+                <div class="product-image"><i class="ph ph-target"></i></div>
+                <div class="product-title">CS2 (Prime)</div>
+                <div class="product-badges"><span class="badge-mini"><i class="ph ph-lightning"></i> Автовыдача</span></div>
+                <div class="product-price">1 150 ₽</div>
+            </div>
+
+            <div class="product-card glass spring">
+                <div class="product-image"><i class="ph ph-game-controller"></i></div>
+                <div class="product-title">Dota 2 (Battle Pass)</div>
+                <div class="product-badges"><span class="badge-mini"><i class="ph ph-shield-check"></i> Безопасно</span></div>
+                <div class="product-price">2 100 ₽</div>
+            </div>
+        </div>
+
+        <!-- Секция: Приложения -->
+        <div class="section-title">
+            Приложения <span class="spring">Посмотреть все</span>
+        </div>
+        <div class="product-grid">
+            <div class="product-card glass spring">
+                <div class="product-image" style="color: white; background: #10A37F;"><i class="ph ph-brain"></i></div>
+                <div class="product-title">ChatGPT Plus (1 мес)</div>
+                <div class="product-badges"><span class="badge-mini"><i class="ph ph-lightning"></i> Автовыдача</span></div>
+                <div class="product-price">2 200 ₽</div>
+            </div>
+
+            <div class="product-card glass spring">
+                <div class="product-image" style="color: white; background: #2AABEE;"><i class="ph ph-telegram-logo"></i></div>
+                <div class="product-title">Telegram Stars (100 шт)</div>
+                <div class="product-badges"><span class="badge-mini"><i class="ph ph-lightning"></i> Автовыдача</span></div>
+                <div class="product-price">169 ₽</div>
+            </div>
+
+            <div class="product-card glass spring">
+                <div class="product-image" style="color: black; background: #1DB954;"><i class="ph ph-spotify-logo"></i></div>
+                <div class="product-title">Spotify Premium (12 мес)</div>
+                <div class="product-badges"><span class="badge-mini"><i class="ph ph-shield-check"></i> Безопасно</span></div>
+                <div class="product-price">1 990 ₽ <span class="product-old-price">2500 ₽</span></div>
+            </div>
+
+            <div class="product-card glass spring">
+                <div class="product-image" style="color: white; background: #FF0000;"><i class="ph ph-youtube-logo"></i></div>
+                <div class="product-title">YouTube Premium</div>
+                <div class="product-badges"><span class="badge-mini"><i class="ph ph-lightning"></i> Автовыдача</span></div>
+                <div class="product-price">350 ₽</div>
+            </div>
+            
+            <div class="product-card glass spring">
+                <div class="product-image" style="color: white; background: #5865F2;"><i class="ph ph-discord-logo"></i></div>
+                <div class="product-title">Discord Nitro (1 мес)</div>
+                <div class="product-badges"><span class="badge-mini"><i class="ph ph-lightning"></i> Автовыдача</span></div>
+                <div class="product-price">450 ₽</div>
+            </div>
+
+            <div class="product-card glass spring">
+                <div class="product-image"><i class="ph ph-film-strip"></i></div>
+                <div class="product-title">Netflix (1 мес)</div>
+                <div class="product-badges"><span class="badge-mini"><i class="ph ph-shield-check"></i> Безопасно</span></div>
+                <div class="product-price">600 ₽</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Нижнее меню -->
+    <nav class="bottom-nav">
+        <a href="#" class="nav-item active spring">
+            <i class="ph ph-house"></i>
+            <span>Главная</span>
+        </a>
+        <a href="#" class="nav-item spring">
+            <i class="ph ph-clipboard-text"></i>
+            <span>Задания</span>
+        </a>
+        
+        <!-- Кнопка Продать -->
+        <div class="nav-fab spring">
+            <i class="ph ph-plus"></i>
+        </div>
+
+        <a href="#" class="nav-item spring">
+            <i class="ph ph-chat-circle"></i>
+            <span>Чаты</span>
+        </a>
+        <a href="#" class="nav-item spring">
+            <i class="ph ph-user-circle"></i>
+            <span>Профиль</span>
+        </a>
+    </nav>
+
+</body>
+</html>
